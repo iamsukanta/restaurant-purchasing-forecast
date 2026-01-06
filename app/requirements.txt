@@ -1,0 +1,16 @@
+# ============================================
+# FILE: requirements.txt
+# ============================================
+fastapi
+uvicorn[standard]
+gradio
+pandas
+sqlalchemy
+psycopg2-binary
+prophet
+anthropic
+python-dotenv
+plotly
+pydantic
+pydantic-settings
+openai

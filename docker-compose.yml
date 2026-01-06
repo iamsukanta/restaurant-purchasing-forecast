@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: purchasing_forecast_app
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - APP_HOST=0.0.0.0
+      - APP_PORT=7860
+      - DEBUG=1
+    depends_on:
+      - postgres
+    volumes:
+      - ./:/app
+    networks:
+      - purchaging_network
+      - proxy_network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    container_name: purchasing_forecast_db_1
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-restaurant_admin}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-restaurant_pass_123}
+      - POSTGRES_DB=${POSTGRES_DB:-sveins_restaurant}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurant_admin -d sveins_restaurant"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - purchaging_network
+      - proxy_network
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    name: purchasing_forecast_pgdata
+
+networks:
+  purchaging_network:
+    driver: bridge
+  proxy_network:
+    external: true 
